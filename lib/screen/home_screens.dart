@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:workout/provider/user_provider.dart';
+import 'package:workout/screen/all_workouts_screen.dart';
 import 'package:workout/widgets/metrics.dart';
 import 'package:workout/widgets/suggested_workout.dart';
 import 'package:workout/widgets/workout_chart.dart';
@@ -36,8 +37,7 @@ class _HomeScreensState extends State<HomeScreens> {
         final savedFirst = userProvider.user?.firstName.trim() ?? '';
         final savedLast = userProvider.user?.lastName.trim() ?? '';
         final fullName = '$savedFirst $savedLast'.trim();
-        final displayName =
-            fullName.isNotEmpty ? fullName : extractFirstName(user.email ?? '');
+        final displayName = fullName.isNotEmpty ? fullName : extractFirstName(user.email ?? '');
         final photoUrl = userProvider.user?.photoUrl;
         final hasValidPhoto = photoUrl != null && photoUrl.startsWith('http');
         return  Scaffold(
@@ -116,8 +116,17 @@ class _HomeScreensState extends State<HomeScreens> {
                         fontSize: 18
                       ),
                     ),
-                    Text(
-                      'See all'
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const AllWorkoutsScreen(),
+                          ),
+                        );
+                      },
+                      child: const Text(
+                        'See all',
+                      ),
                     )
                   ],
                 ),

@@ -75,6 +75,7 @@ flutter:
    - assets/images/dance.png
    - assets/images/hike.png
    - assets/images/run.png
+   - assets/images/workout.png
    - assets/images/swim.png
    - assets/images/walk.png
    - assets/images/active.png
