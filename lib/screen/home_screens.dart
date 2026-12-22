@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:workout/provider/user_provider.dart';
 import 'package:workout/screen/all_workouts_screen.dart';
+import 'package:workout/screen/history_screen.dart';
 import 'package:workout/widgets/metrics.dart';
 import 'package:workout/widgets/suggested_workout.dart';
 import 'package:workout/widgets/workout_chart.dart';
@@ -99,8 +100,21 @@ class _HomeScreensState extends State<HomeScreens> {
                         fontSize: 15
                       ),
                     ),
-                    Text(
-                      'see all'
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const HistoryScreen(),
+                          ),
+                        );
+                      },
+                      child: const Text(
+                        'see all',
+                        style: TextStyle(
+                          color: Color(0xFF12005F),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     )
                   ],
                 ),
