@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:workout/auth/auth.dart';
 import 'package:workout/widgets/curved_arc.dart';
+import 'package:workout/widgets/slide_to_start_button.dart';
 
 class GettingStartedScreen extends StatelessWidget {
   const GettingStartedScreen({super.key});
@@ -46,44 +47,16 @@ class GettingStartedScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold
                     ), textAlign: TextAlign.center,
                   ),
-                Container(
-                  margin: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
-                  padding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                  decoration: BoxDecoration(
-                    color: Color(0xFF12005F),
-                    borderRadius: BorderRadius.circular(50)
+                  SlideToStartButton(
+                    onSlideComplete: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => Auth()),
+                      );
+                    },
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Icon(
-                        Icons.check_circle,
-                        color: Colors.white,
-                        size: 40,
-                      ),
-                      ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context, 
-                            MaterialPageRoute(builder: (context) => Auth())
-                          );
-                        }, 
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xFF12005F),
-                          foregroundColor: Colors.white
-                        ),
-                        child: Text(
-                          'Get Started',
-                          style: TextStyle(
-                            fontSize: 18
-                          ),
-                        )
-                      ),
-                      Icon(Icons.double_arrow, color: Colors.white, size: 35,)
-                    ],
-                  ),
-                )
-              ],),
+                ],
+              ),
             ],
           ),
         ),

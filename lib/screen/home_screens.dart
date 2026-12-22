@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:workout/provider/user_provider.dart';
 import 'package:workout/widgets/metrics.dart';
 import 'package:workout/widgets/suggested_workout.dart';
 import 'package:workout/widgets/workout_chart.dart';
@@ -21,6 +23,7 @@ class _HomeScreensState extends State<HomeScreens> {
 
   @override
   Widget build(BuildContext context) {
+    final userProvider = Provider.of<UserProvider>(context);
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(), 
       builder: (context, snapshot) {
@@ -30,7 +33,13 @@ class _HomeScreensState extends State<HomeScreens> {
           );
         }
         final user = snapshot.data!;
-        final firstName = extractFirstName(user.email ?? '');
+        final savedFirst = userProvider.user?.firstName.trim() ?? '';
+        final savedLast = userProvider.user?.lastName.trim() ?? '';
+        final fullName = '$savedFirst $savedLast'.trim();
+        final displayName =
+            fullName.isNotEmpty ? fullName : extractFirstName(user.email ?? '');
+        final photoUrl = userProvider.user?.photoUrl;
+        final hasValidPhoto = photoUrl != null && photoUrl.startsWith('http');
         return  Scaffold(
           backgroundColor: Color(0xFFD4D4D4),
           body: SafeArea(
@@ -44,13 +53,15 @@ class _HomeScreensState extends State<HomeScreens> {
                   children: [
                     Row(
                       children: [
-                        CircleAvatar(),
+                        CircleAvatar(
+                          backgroundImage: hasValidPhoto ? NetworkImage(photoUrl) : AssetImage('assets/images/gym.png') as ImageProvider,
+                        ),
                         SizedBox(width: 8,),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Hi, $firstName!',
+                              'Hi, $displayName!',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16

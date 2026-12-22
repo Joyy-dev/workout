@@ -13,6 +13,19 @@ class MyAccountScreen extends StatefulWidget {
 }
 
 class _MyAccountScreenState extends State<MyAccountScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final authUser = FirebaseAuth.instance.currentUser;
+      final userProvider = context.read<UserProvider>();
+      if (authUser != null && userProvider.user == null) {
+        userProvider.loadUser(authUser.uid);
+      }
+    });
+  }
+
   String extractFirstName(String email) {
     if (email.isEmpty) return 'User';
     String namePart = email.split('@')[0];
@@ -31,7 +44,13 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
           );
         }
         final user = snapshot.data!;
-        final firstName = extractFirstName(user.email ?? '');
+        final savedFirst = userProvider.user?.firstName.trim() ?? '';
+        final savedLast = userProvider.user?.lastName.trim() ?? '';
+        final fullName = '$savedFirst $savedLast'.trim();
+        final displayName =
+            fullName.isNotEmpty ? fullName : extractFirstName(user.email ?? '');
+        final photoUrl = userProvider.user?.photoUrl;
+        final hasValidPhoto = photoUrl != null && photoUrl.startsWith('http');
         return Scaffold(
         backgroundColor: Color(0xFFD4D4D4),
         body: SafeArea(
@@ -48,7 +67,10 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                     children: [
                       CircleAvatar(
                         radius: 120,
-                        backgroundImage: userProvider.user?.photoUrl != null ? NetworkImage(userProvider.user!.photoUrl!) : AssetImage('assets/images/gym.png') as ImageProvider,
+                        backgroundImage: hasValidPhoto
+                            ? NetworkImage(photoUrl)
+                            : const AssetImage('assets/images/gym.png')
+                                as ImageProvider,
                       ),
                       Positioned(
                         top: 180,
@@ -75,7 +97,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
                 ),
                 SizedBox(height: 15,),
                 Text(
-                  firstName,
+                  displayName,
                   style: TextStyle(
                     fontSize: 30,
                     fontWeight: FontWeight.bold

@@ -8,12 +8,14 @@ import 'package:flutter/foundation.dart';
 class UserModel {
   final String id;
   final String firstName;
+  final String lastName;
   final String email;
   final String? photoUrl;
 
   UserModel({
     required this.id,
     required this.firstName,
+    this.lastName = '',
     required this.email,
     this.photoUrl
   });
@@ -36,8 +38,9 @@ class UserModel {
 
   factory UserModel.fromMap(Map<String, dynamic> data, String id) {
     return UserModel(
-      id: id, 
-      firstName: data['firstname'] ?? '', 
+      id: id,
+      firstName: data['firstname'] ?? '',
+      lastName: data['lastname'] ?? '',
       email: data['email'] ?? '',
       photoUrl: data['photoUrl']
     );
@@ -47,6 +50,7 @@ class UserModel {
     return {
       'email': email,
       'firstname': firstName,
+      'lastname': lastName,
       'photoUrl': photoUrl
     };
   }
@@ -66,7 +70,8 @@ class UpdateUser {
       .doc(user.id).set(user.toMap(), 
       SetOptions(merge: true));
     } catch (e) {
-      debugPrint('Error  updating user: $e');
+      debugPrint('Error updating user: $e');
+      rethrow;
     }
   }
 
@@ -86,12 +91,22 @@ class UserStorage {
 
   Future<String?> uploadProfileImage(String id, File file) async {
     try {
+      if (!await file.exists()) {
+        throw Exception('Selected image file does not exist');
+      }
+      final bytes = await file.readAsBytes();
       final ref = _storage.ref('profile_images/$id.jpg');
-      await ref.putFile(file);
-      return await ref.getDownloadURL();
+      final snapshot = await ref.putData(
+        bytes,
+        SettableMetadata(contentType: 'image/jpeg'),
+      );
+      if (snapshot.state != TaskState.success) {
+        throw Exception('Image upload did not complete (${snapshot.state})');
+      }
+      return await snapshot.ref.getDownloadURL();
     } catch (e) {
       debugPrint('image upload error: $e');
-      return 'Failed';
+      rethrow;
     }
   }
 }
@@ -104,6 +119,7 @@ Future<void> createUserIfNotExists(User firebaseUser) async {
     await FirebaseFirestore.instance.collection('users').doc(firebaseUser.uid).set({
       'email': firebaseUser.email,
       'firstname': '',
+      'lastname': '',
       'photoUrl': null,
       'createdAt': Timestamp.now()
     });
