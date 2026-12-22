@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:workout/provider/workout_provider.dart';
+import 'package:workout/screen/workout_detail_screen.dart';
 
 class SuggestedWorkout extends StatelessWidget {
   const SuggestedWorkout({super.key});
@@ -51,7 +52,13 @@ class SuggestedWorkout extends StatelessWidget {
               ),
               SizedBox(height: 8,),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => WorkoutDetailScreen(workout: gym),
+                    ),
+                  );
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color(0xFF12005F),
                   foregroundColor: Colors.white
